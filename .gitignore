@@ -1,0 +1,24 @@
+.venv
+__pycache__
+
+.coverage
+htmlcov
+
+/media
+
+/static
+/homepage/static/dist
+
+/ui/node_modules
+/ui/webpack-stats.json
+/ui/package-lock.json
+
+!.vscode/
+.vscode/tasks.json
+
+.idea
+.vite
+.cursor
+
+# PrimeVue related
+/ui/components.d.ts

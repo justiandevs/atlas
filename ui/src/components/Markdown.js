@@ -1,0 +1,80 @@
+import { defineComponent } from "vue";
+import MarkdownIt from "markdown-it";
+import { h } from "vue";
+
+const Markdown = defineComponent({
+  name: "VueMarkdown",
+  props: {
+    source: {
+      required: true,
+      type: String,
+      default: function () {
+        return "";
+      },
+    },
+    options: {
+      required: false,
+      default: function () {
+        return { linkify: true };
+      },
+    },
+    inline: {
+      required: false,
+      type: Boolean,
+      default: function () {
+        return true;
+      },
+    },
+  },
+  data() {
+    return {
+      md: null,
+    };
+  },
+  computed: {
+    content() {
+      const src = this.source;
+
+      if (this.inline) {
+        return this.md?.renderInline(src);
+      }
+
+      return this.md?.render(src);
+    },
+  },
+  created() {
+    this.md = new MarkdownIt(this.options);
+
+    const defaultRender =
+      this.md.renderer.rules.link_open ||
+      function (tokens, idx, options, env, self) {
+        return self.renderToken(tokens, idx, options);
+      };
+
+    this.md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
+      // If you are sure other plugins can't add `target` - drop check below
+      var aIndex = tokens[idx].attrIndex("target");
+
+      var hrefIndex = tokens[idx].attrIndex("href");
+
+      // only open target _blank for external links
+      if (hrefIndex >= 0 && tokens[idx].attrs[hrefIndex][1].startsWith("http")) {
+        if (aIndex < 0) {
+          tokens[idx].attrPush(["target", "_blank"]); // add new attribute
+        } else {
+          tokens[idx].attrs[aIndex][1] = "_blank"; // replace value of existing attr
+        }
+      }
+
+      // pass token to default renderer.
+      return defaultRender(tokens, idx, options, env, self);
+    };
+  },
+  render() {
+    return h("div", {
+      innerHTML: this.content,
+    });
+  },
+});
+
+export default Markdown;
